@@ -10,6 +10,45 @@ from typing import Any
 SAFE_BUFFER_MIN = 45
 TIME_FMT = "%H:%M"
 
+MAX_DELAY_MIN = 600
+MAX_TRANSFER_MIN = 240
+
+
+class InvalidParameterError(ValueError):
+    """Raised when a request parameter is malformed or out of range."""
+
+
+class TripNotFoundError(ValueError):
+    """Raised when a requested trip_id has no preset."""
+
+
+def parse_int_param(
+    name: str,
+    raw: str | None,
+    default: int,
+    min_value: int = 0,
+    max_value: int = MAX_DELAY_MIN,
+) -> int:
+    """Parse a user-supplied integer query parameter with strict validation."""
+    if raw is None or raw == "":
+        return default
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        raise InvalidParameterError(
+            f"Parameter '{name}' must be an integer number of minutes, got: {raw!r}"
+        ) from None
+    if value < min_value:
+        raise InvalidParameterError(
+            f"Parameter '{name}' must be at least {min_value}, got: {value}"
+        )
+    if value > max_value:
+        raise InvalidParameterError(
+            f"Parameter '{name}' must be at most {max_value}, got: {value}"
+        )
+    return value
+
+
 
 @dataclass(frozen=True)
 class Leg:
@@ -167,6 +206,9 @@ def classify_buffer(buffer_min: int) -> str:
     return "red"
 
 
+BOARDING_MARGIN_MIN = 15
+
+
 def analyze_trip(
     trip_id: str = "delhi-kanpur-varanasi",
     delay_minutes: int = 0,
@@ -174,15 +216,37 @@ def analyze_trip(
     visibility_m: int | None = None,
 ) -> dict[str, Any]:
     """Compute deterministic connection buffer, status, backup, and verified explanation."""
+    if trip_id is None or not isinstance(trip_id, str) or not trip_id.strip():
+        raise InvalidParameterError("Parameter 'trip_id' must be a non-empty string.")
+
+    if transfer_time_min is not None:
+        transfer_time_min = int(transfer_time_min)
+        if transfer_time_min < 0:
+            raise InvalidParameterError(
+                f"Parameter 'transfer' must be at least 0, got: {transfer_time_min}"
+            )
+        if transfer_time_min > MAX_TRANSFER_MIN:
+            raise InvalidParameterError(
+                f"Parameter 'transfer' must be at most {MAX_TRANSFER_MIN}, got: {transfer_time_min}"
+            )
+
+    delay_minutes = int(delay_minutes)
+    if delay_minutes < 0:
+        raise InvalidParameterError(
+            f"Parameter 'delay' must be at least 0, got: {delay_minutes}"
+        )
+    if delay_minutes > MAX_DELAY_MIN:
+        raise InvalidParameterError(
+            f"Parameter 'delay' must be at most {MAX_DELAY_MIN}, got: {delay_minutes}"
+        )
+
     if trip_id not in PRESET_TRIPS:
-        raise ValueError(f"Unknown trip_id: {trip_id}")
+        raise TripNotFoundError(f"Unknown trip_id: {trip_id}")
 
     preset = PRESET_TRIPS[trip_id]
     leg1, leg2 = preset.legs[0], preset.legs[1]
-    effective_transfer = (
-        preset.transfer_time_min if transfer_time_min is None else max(0, int(transfer_time_min))
-    )
-    total_delay_min = max(0, int(delay_minutes))
+    effective_transfer = preset.transfer_time_min if transfer_time_min is None else transfer_time_min
+    total_delay_min = delay_minutes
 
     leg1_sched_arr = _parse_time(leg1.scheduled_arr)
     leg1_est_arr = leg1_sched_arr + timedelta(minutes=total_delay_min)
@@ -195,14 +259,15 @@ def analyze_trip(
     buffer_min = int((leg2_sched_dep - ready_for_leg2).total_seconds() // 60)
     status = classify_buffer(buffer_min)
 
+    # A backup is only catchable if it departs at least BOARDING_MARGIN_MIN after
+    # the traveler is ready at the boarding point; otherwise it is skipped.
     recommended_backup = None
     for bkp in preset.backups:
         bkp_dep = _parse_time(bkp.departure)
-        if bkp_dep >= ready_for_leg2:
+        if bkp_dep >= ready_for_leg2 + timedelta(minutes=BOARDING_MARGIN_MIN):
             recommended_backup = asdict(bkp)
             break
-    if recommended_backup is None and preset.backups:
-        recommended_backup = asdict(preset.backups[-1])
+    backup_feasible = recommended_backup is not None
 
     result: dict[str, Any] = {
         "trip_id": preset.trip_id,
@@ -225,6 +290,7 @@ def analyze_trip(
         },
         "buffer_minutes": buffer_min,
         "status": status,
+        "backup_feasible": backup_feasible,
         "recommended_backup": recommended_backup if status != "green" else None,
         "all_backups": [asdict(b) for b in preset.backups],
     }
@@ -266,10 +332,16 @@ def build_verified_explanation(result: dict[str, Any]) -> list[str]:
         )
     else:
         missed_by = abs(buf)
-        bkp_hint = f" {bkp['title']} instead." if bkp else ""
-        line3 = (
-            f"You will miss your {leg2['scheduled_dep_12h']} bus by {missed_by} mins.{bkp_hint}"
-        )
+        if bkp:
+            line3 = (
+                f"You will miss your {leg2['scheduled_dep_12h']} bus by {missed_by} mins."
+                f" {bkp['title']} instead."
+            )
+        else:
+            line3 = (
+                f"You will miss your {leg2['scheduled_dep_12h']} bus by {missed_by} mins."
+                " No feasible backup available."
+            )
 
     return [line1, line2, line3]
 

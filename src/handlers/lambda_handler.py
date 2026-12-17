@@ -9,10 +9,32 @@ from typing import Any
 
 import boto3
 
-from src.engine.cascade import analyze_trip
+from src.engine.cascade import (
+    MAX_DELAY_MIN,
+    MAX_TRANSFER_MIN,
+    InvalidParameterError,
+    TripNotFoundError,
+    analyze_trip,
+    parse_int_param,
+)
 
-dynamodb = boto3.resource("dynamodb")
-sns = boto3.client("sns")
+dynamodb = None
+sns = None
+
+
+def _get_dynamodb():
+    global dynamodb
+    if dynamodb is None:
+        dynamodb = boto3.resource("dynamodb")
+    return dynamodb
+
+
+def _get_sns():
+    global sns
+    if sns is None:
+        sns = boto3.client("sns")
+    return sns
+
 
 TRIPS_TABLE = os.environ.get("TRIPS_TABLE", "")
 ALERT_TOPIC_ARN = os.environ.get("ALERT_TOPIC_ARN", "")
@@ -28,6 +50,13 @@ def _response(status_code: int, body: dict[str, Any]) -> dict[str, Any]:
         },
         "body": json.dumps(body),
     }
+
+
+def _error_response(status_code: int, error_code: str, message: str) -> dict[str, Any]:
+    return _response(
+        status_code,
+        {"error": message, "error_code": error_code, "service": "DishaSaarthi"},
+    )
 
 
 def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
@@ -46,11 +75,20 @@ def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
         return _response(200, {"ok": True})
 
     qs = event.get("queryStringParameters") or {}
-    trip_id = qs.get("trip_id", "delhi-kanpur-varanasi")
-    delay = int(qs.get("delay", "0"))
-    transfer = int(qs.get("transfer", "35"))
+    trip_id = qs.get("trip_id") or "delhi-kanpur-varanasi"
+    try:
+        delay = parse_int_param("delay", qs.get("delay"), default=0,
+                                 min_value=0, max_value=MAX_DELAY_MIN)
+        transfer = parse_int_param(
+            "transfer", qs.get("transfer"), default=35,
+            min_value=0, max_value=MAX_TRANSFER_MIN,
+        )
+        result = analyze_trip(trip_id=trip_id, delay_minutes=delay, transfer_time_min=transfer)
+    except TripNotFoundError as exc:
+        return _error_response(400, "trip_not_found", str(exc))
+    except InvalidParameterError as exc:
+        return _error_response(400, "invalid_parameter", str(exc))
 
-    result = analyze_trip(trip_id=trip_id, delay_minutes=delay, transfer_time_min=transfer)
     _persist_snapshot(result, trigger="api-request")
 
     if route_key.endswith("/alert") or method == "POST":
@@ -63,7 +101,7 @@ def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
 def _persist_snapshot(result: dict[str, Any], trigger: str) -> None:
     if not TRIPS_TABLE:
         return
-    table = dynamodb.Table(TRIPS_TABLE)
+    table = _get_dynamodb().Table(TRIPS_TABLE)
     table.put_item(
         Item={
             "trip_id": result["trip_id"],
@@ -80,7 +118,7 @@ def _persist_snapshot(result: dict[str, Any], trigger: str) -> None:
 def _publish_sns(result: dict[str, Any]) -> None:
     if not ALERT_TOPIC_ARN:
         return
-    sns.publish(
+    _get_sns().publish(
         TopicArn=ALERT_TOPIC_ARN,
         Subject=f"DishaSaarthi Alert [{result['status'].upper()}]: {result['trip_name']}",
         Message=result["explanation_text"],
