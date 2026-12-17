@@ -1,0 +1,711 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "all_backups": [
+          {
+            "arrival": "17:15",
+            "boarding_point": "Kanpur Jhakarkati ISBT (Platform 4)",
+            "departure": "11:15",
+            "mode": "bus",
+            "option_id": "bkp-1",
+            "reason": "Leaves 85 mins after your delayed arrival + 35-min transfer, giving a safe buffer.",
+            "title": "Take the 11:15 AM Express Bus"
+          },
+          {
+            "arrival": "18:45",
+            "boarding_point": "Kanpur Jhakarkati ISBT (Bay 2)",
+            "departure": "13:00",
+            "mode": "bus",
+            "option_id": "bkp-2",
+            "reason": "Extra 105-min cushion if dense fog pushes train delay past 3 hours.",
+            "title": "Take the 13:00 PM AC Volvo Coach"
+          }
+        ],
+        "backup_feasible": true,
+        "buffer_minutes": 55,
+        "computed_offline": false,
+        "confidence": "sample",
+        "data_source": "DishaSaarthi verified sample timetable (simulated)",
+        "delay_minutes": 0,
+        "demo_mode": true,
+        "estimated": false,
+        "explanation_lines": [
+          "Your 12560 Shiv Ganga Express is delayed by 0 mins, so it will reach Kanpur Central (CNB) around 8:00 AM.",
+          "Adding 35 mins to reach Kanpur Jhakarkati ISBT puts you at the bus stand by 8:35 AM.",
+          "You still have a safe 55-min buffer for your 9:30 AM bus."
+        ],
+        "explanation_text": "Your 12560 Shiv Ganga Express is delayed by 0 mins, so it will reach Kanpur Central (CNB) around 8:00 AM. Adding 35 mins to reach Kanpur Jhakarkati ISBT puts you at the bus stand by 8:35 AM. You still have a safe 55-min buffer for your 9:30 AM bus.",
+        "guardrail_verified": true,
+        "leg1": {
+          "destination": "Kanpur Central (CNB)",
+          "estimated_arr": "08:00",
+          "estimated_arr_12h": "8:00 AM",
+          "leg_id": "leg-1",
+          "mode": "rail",
+          "origin": "New Delhi (NDLS)",
+          "route_name": "12560 Shiv Ganga Express",
+          "scheduled_arr": "08:00",
+          "scheduled_dep": "02:00"
+        },
+        "leg2": {
+          "destination": "Varanasi Cantt",
+          "leg_id": "leg-2",
+          "mode": "bus",
+          "origin": "Kanpur Jhakarkati ISBT",
+          "ready_at_terminal": "08:35",
+          "ready_at_terminal_12h": "8:35 AM",
+          "route_name": "09:30 AM UPSRTC Janrath AC",
+          "scheduled_arr": "15:30",
+          "scheduled_dep": "09:30",
+          "scheduled_dep_12h": "9:30 AM"
+        },
+        "mode": "demo",
+        "origin": "server",
+        "recommended_backup": null,
+        "simulated": true,
+        "status": "green",
+        "transfer_note": "Kanpur Central (CNB) platform exit to Jhakarkati ISBT Bus Stand",
+        "transfer_time_min": 35,
+        "trip_id": "delhi-kanpur-varanasi",
+        "trip_name": "Delhi \u2192 Kanpur \u2192 Varanasi",
+        "visibility_m": null
+      },
+      "input": {
+        "delay": 0,
+        "transfer": 35,
+        "trip_id": "delhi-kanpur-varanasi"
+      }
+    },
+    {
+      "expected": {
+        "all_backups": [
+          {
+            "arrival": "17:15",
+            "boarding_point": "Kanpur Jhakarkati ISBT (Platform 4)",
+            "departure": "11:15",
+            "mode": "bus",
+            "option_id": "bkp-1",
+            "reason": "Leaves 85 mins after your delayed arrival + 35-min transfer, giving a safe buffer.",
+            "title": "Take the 11:15 AM Express Bus"
+          },
+          {
+            "arrival": "18:45",
+            "boarding_point": "Kanpur Jhakarkati ISBT (Bay 2)",
+            "departure": "13:00",
+            "mode": "bus",
+            "option_id": "bkp-2",
+            "reason": "Extra 105-min cushion if dense fog pushes train delay past 3 hours.",
+            "title": "Take the 13:00 PM AC Volvo Coach"
+          }
+        ],
+        "backup_feasible": true,
+        "buffer_minutes": 25,
+        "computed_offline": false,
+        "confidence": "sample",
+        "data_source": "DishaSaarthi verified sample timetable (simulated)",
+        "delay_minutes": 30,
+        "demo_mode": true,
+        "estimated": false,
+        "explanation_lines": [
+          "Your 12560 Shiv Ganga Express is delayed by 30 mins, so it will reach Kanpur Central (CNB) around 8:30 AM.",
+          "Adding 35 mins to reach Kanpur Jhakarkati ISBT puts you at the bus stand by 9:05 AM.",
+          "Connection is tight with only 25 mins buffer for your 9:30 AM bus. Keep Take the 11:15 AM Express Bus ready as backup."
+        ],
+        "explanation_text": "Your 12560 Shiv Ganga Express is delayed by 30 mins, so it will reach Kanpur Central (CNB) around 8:30 AM. Adding 35 mins to reach Kanpur Jhakarkati ISBT puts you at the bus stand by 9:05 AM. Connection is tight with only 25 mins buffer for your 9:30 AM bus. Keep Take the 11:15 AM Express Bus ready as backup.",
+        "guardrail_verified": true,
+        "leg1": {
+          "destination": "Kanpur Central (CNB)",
+          "estimated_arr": "08:30",
+          "estimated_arr_12h": "8:30 AM",
+          "leg_id": "leg-1",
+          "mode": "rail",
+          "origin": "New Delhi (NDLS)",
+          "route_name": "12560 Shiv Ganga Express",
+          "scheduled_arr": "08:00",
+          "scheduled_dep": "02:00"
+        },
+        "leg2": {
+          "destination": "Varanasi Cantt",
+          "leg_id": "leg-2",
+          "mode": "bus",
+          "origin": "Kanpur Jhakarkati ISBT",
+          "ready_at_terminal": "09:05",
+          "ready_at_terminal_12h": "9:05 AM",
+          "route_name": "09:30 AM UPSRTC Janrath AC",
+          "scheduled_arr": "15:30",
+          "scheduled_dep": "09:30",
+          "scheduled_dep_12h": "9:30 AM"
+        },
+        "mode": "demo",
+        "origin": "server",
+        "recommended_backup": {
+          "arrival": "17:15",
+          "boarding_point": "Kanpur Jhakarkati ISBT (Platform 4)",
+          "departure": "11:15",
+          "mode": "bus",
+          "option_id": "bkp-1",
+          "reason": "Leaves 85 mins after your delayed arrival + 35-min transfer, giving a safe buffer.",
+          "title": "Take the 11:15 AM Express Bus"
+        },
+        "simulated": true,
+        "status": "amber",
+        "transfer_note": "Kanpur Central (CNB) platform exit to Jhakarkati ISBT Bus Stand",
+        "transfer_time_min": 35,
+        "trip_id": "delhi-kanpur-varanasi",
+        "trip_name": "Delhi \u2192 Kanpur \u2192 Varanasi",
+        "visibility_m": null
+      },
+      "input": {
+        "delay": 30,
+        "transfer": 35,
+        "trip_id": "delhi-kanpur-varanasi"
+      }
+    },
+    {
+      "expected": {
+        "all_backups": [
+          {
+            "arrival": "17:15",
+            "boarding_point": "Kanpur Jhakarkati ISBT (Platform 4)",
+            "departure": "11:15",
+            "mode": "bus",
+            "option_id": "bkp-1",
+            "reason": "Leaves 85 mins after your delayed arrival + 35-min transfer, giving a safe buffer.",
+            "title": "Take the 11:15 AM Express Bus"
+          },
+          {
+            "arrival": "18:45",
+            "boarding_point": "Kanpur Jhakarkati ISBT (Bay 2)",
+            "departure": "13:00",
+            "mode": "bus",
+            "option_id": "bkp-2",
+            "reason": "Extra 105-min cushion if dense fog pushes train delay past 3 hours.",
+            "title": "Take the 13:00 PM AC Volvo Coach"
+          }
+        ],
+        "backup_feasible": true,
+        "buffer_minutes": -20,
+        "computed_offline": false,
+        "confidence": "sample",
+        "data_source": "DishaSaarthi verified sample timetable (simulated)",
+        "delay_minutes": 75,
+        "demo_mode": true,
+        "estimated": false,
+        "explanation_lines": [
+          "Your 12560 Shiv Ganga Express is delayed by 75 mins, so it will reach Kanpur Central (CNB) around 9:15 AM.",
+          "Adding 35 mins to reach Kanpur Jhakarkati ISBT puts you at the bus stand by 9:50 AM.",
+          "You will miss your 9:30 AM bus by 20 mins. Take the 11:15 AM Express Bus instead."
+        ],
+        "explanation_text": "Your 12560 Shiv Ganga Express is delayed by 75 mins, so it will reach Kanpur Central (CNB) around 9:15 AM. Adding 35 mins to reach Kanpur Jhakarkati ISBT puts you at the bus stand by 9:50 AM. You will miss your 9:30 AM bus by 20 mins. Take the 11:15 AM Express Bus instead.",
+        "guardrail_verified": true,
+        "leg1": {
+          "destination": "Kanpur Central (CNB)",
+          "estimated_arr": "09:15",
+          "estimated_arr_12h": "9:15 AM",
+          "leg_id": "leg-1",
+          "mode": "rail",
+          "origin": "New Delhi (NDLS)",
+          "route_name": "12560 Shiv Ganga Express",
+          "scheduled_arr": "08:00",
+          "scheduled_dep": "02:00"
+        },
+        "leg2": {
+          "destination": "Varanasi Cantt",
+          "leg_id": "leg-2",
+          "mode": "bus",
+          "origin": "Kanpur Jhakarkati ISBT",
+          "ready_at_terminal": "09:50",
+          "ready_at_terminal_12h": "9:50 AM",
+          "route_name": "09:30 AM UPSRTC Janrath AC",
+          "scheduled_arr": "15:30",
+          "scheduled_dep": "09:30",
+          "scheduled_dep_12h": "9:30 AM"
+        },
+        "mode": "demo",
+        "origin": "server",
+        "recommended_backup": {
+          "arrival": "17:15",
+          "boarding_point": "Kanpur Jhakarkati ISBT (Platform 4)",
+          "departure": "11:15",
+          "mode": "bus",
+          "option_id": "bkp-1",
+          "reason": "Leaves 85 mins after your delayed arrival + 35-min transfer, giving a safe buffer.",
+          "title": "Take the 11:15 AM Express Bus"
+        },
+        "simulated": true,
+        "status": "red",
+        "transfer_note": "Kanpur Central (CNB) platform exit to Jhakarkati ISBT Bus Stand",
+        "transfer_time_min": 35,
+        "trip_id": "delhi-kanpur-varanasi",
+        "trip_name": "Delhi \u2192 Kanpur \u2192 Varanasi",
+        "visibility_m": null
+      },
+      "input": {
+        "delay": 75,
+        "transfer": 35,
+        "trip_id": "delhi-kanpur-varanasi"
+      }
+    },
+    {
+      "expected": {
+        "all_backups": [
+          {
+            "arrival": "17:15",
+            "boarding_point": "Kanpur Jhakarkati ISBT (Platform 4)",
+            "departure": "11:15",
+            "mode": "bus",
+            "option_id": "bkp-1",
+            "reason": "Leaves 85 mins after your delayed arrival + 35-min transfer, giving a safe buffer.",
+            "title": "Take the 11:15 AM Express Bus"
+          },
+          {
+            "arrival": "18:45",
+            "boarding_point": "Kanpur Jhakarkati ISBT (Bay 2)",
+            "departure": "13:00",
+            "mode": "bus",
+            "option_id": "bkp-2",
+            "reason": "Extra 105-min cushion if dense fog pushes train delay past 3 hours.",
+            "title": "Take the 13:00 PM AC Volvo Coach"
+          }
+        ],
+        "backup_feasible": true,
+        "buffer_minutes": -95,
+        "computed_offline": false,
+        "confidence": "sample",
+        "data_source": "DishaSaarthi verified sample timetable (simulated)",
+        "delay_minutes": 150,
+        "demo_mode": true,
+        "estimated": false,
+        "explanation_lines": [
+          "Your 12560 Shiv Ganga Express is delayed by 150 mins, so it will reach Kanpur Central (CNB) around 10:30 AM.",
+          "Adding 35 mins to reach Kanpur Jhakarkati ISBT puts you at the bus stand by 11:05 AM.",
+          "You will miss your 9:30 AM bus by 95 mins. Take the 13:00 PM AC Volvo Coach instead."
+        ],
+        "explanation_text": "Your 12560 Shiv Ganga Express is delayed by 150 mins, so it will reach Kanpur Central (CNB) around 10:30 AM. Adding 35 mins to reach Kanpur Jhakarkati ISBT puts you at the bus stand by 11:05 AM. You will miss your 9:30 AM bus by 95 mins. Take the 13:00 PM AC Volvo Coach instead.",
+        "guardrail_verified": true,
+        "leg1": {
+          "destination": "Kanpur Central (CNB)",
+          "estimated_arr": "10:30",
+          "estimated_arr_12h": "10:30 AM",
+          "leg_id": "leg-1",
+          "mode": "rail",
+          "origin": "New Delhi (NDLS)",
+          "route_name": "12560 Shiv Ganga Express",
+          "scheduled_arr": "08:00",
+          "scheduled_dep": "02:00"
+        },
+        "leg2": {
+          "destination": "Varanasi Cantt",
+          "leg_id": "leg-2",
+          "mode": "bus",
+          "origin": "Kanpur Jhakarkati ISBT",
+          "ready_at_terminal": "11:05",
+          "ready_at_terminal_12h": "11:05 AM",
+          "route_name": "09:30 AM UPSRTC Janrath AC",
+          "scheduled_arr": "15:30",
+          "scheduled_dep": "09:30",
+          "scheduled_dep_12h": "9:30 AM"
+        },
+        "mode": "demo",
+        "origin": "server",
+        "recommended_backup": {
+          "arrival": "18:45",
+          "boarding_point": "Kanpur Jhakarkati ISBT (Bay 2)",
+          "departure": "13:00",
+          "mode": "bus",
+          "option_id": "bkp-2",
+          "reason": "Extra 105-min cushion if dense fog pushes train delay past 3 hours.",
+          "title": "Take the 13:00 PM AC Volvo Coach"
+        },
+        "simulated": true,
+        "status": "red",
+        "transfer_note": "Kanpur Central (CNB) platform exit to Jhakarkati ISBT Bus Stand",
+        "transfer_time_min": 35,
+        "trip_id": "delhi-kanpur-varanasi",
+        "trip_name": "Delhi \u2192 Kanpur \u2192 Varanasi",
+        "visibility_m": null
+      },
+      "input": {
+        "delay": 150,
+        "transfer": 35,
+        "trip_id": "delhi-kanpur-varanasi"
+      }
+    },
+    {
+      "expected": {
+        "all_backups": [
+          {
+            "arrival": "17:15",
+            "boarding_point": "Kanpur Jhakarkati ISBT (Platform 4)",
+            "departure": "11:15",
+            "mode": "bus",
+            "option_id": "bkp-1",
+            "reason": "Leaves 85 mins after your delayed arrival + 35-min transfer, giving a safe buffer.",
+            "title": "Take the 11:15 AM Express Bus"
+          },
+          {
+            "arrival": "18:45",
+            "boarding_point": "Kanpur Jhakarkati ISBT (Bay 2)",
+            "departure": "13:00",
+            "mode": "bus",
+            "option_id": "bkp-2",
+            "reason": "Extra 105-min cushion if dense fog pushes train delay past 3 hours.",
+            "title": "Take the 13:00 PM AC Volvo Coach"
+          }
+        ],
+        "backup_feasible": true,
+        "buffer_minutes": -70,
+        "computed_offline": false,
+        "confidence": "sample",
+        "data_source": "DishaSaarthi verified sample timetable (simulated)",
+        "delay_minutes": 150,
+        "demo_mode": true,
+        "estimated": false,
+        "explanation_lines": [
+          "Your 12560 Shiv Ganga Express is delayed by 150 mins, so it will reach Kanpur Central (CNB) around 10:30 AM.",
+          "Adding 10 mins to reach Kanpur Jhakarkati ISBT puts you at the bus stand by 10:40 AM.",
+          "You will miss your 9:30 AM bus by 70 mins. Take the 11:15 AM Express Bus instead."
+        ],
+        "explanation_text": "Your 12560 Shiv Ganga Express is delayed by 150 mins, so it will reach Kanpur Central (CNB) around 10:30 AM. Adding 10 mins to reach Kanpur Jhakarkati ISBT puts you at the bus stand by 10:40 AM. You will miss your 9:30 AM bus by 70 mins. Take the 11:15 AM Express Bus instead.",
+        "guardrail_verified": true,
+        "leg1": {
+          "destination": "Kanpur Central (CNB)",
+          "estimated_arr": "10:30",
+          "estimated_arr_12h": "10:30 AM",
+          "leg_id": "leg-1",
+          "mode": "rail",
+          "origin": "New Delhi (NDLS)",
+          "route_name": "12560 Shiv Ganga Express",
+          "scheduled_arr": "08:00",
+          "scheduled_dep": "02:00"
+        },
+        "leg2": {
+          "destination": "Varanasi Cantt",
+          "leg_id": "leg-2",
+          "mode": "bus",
+          "origin": "Kanpur Jhakarkati ISBT",
+          "ready_at_terminal": "10:40",
+          "ready_at_terminal_12h": "10:40 AM",
+          "route_name": "09:30 AM UPSRTC Janrath AC",
+          "scheduled_arr": "15:30",
+          "scheduled_dep": "09:30",
+          "scheduled_dep_12h": "9:30 AM"
+        },
+        "mode": "demo",
+        "origin": "server",
+        "recommended_backup": {
+          "arrival": "17:15",
+          "boarding_point": "Kanpur Jhakarkati ISBT (Platform 4)",
+          "departure": "11:15",
+          "mode": "bus",
+          "option_id": "bkp-1",
+          "reason": "Leaves 85 mins after your delayed arrival + 35-min transfer, giving a safe buffer.",
+          "title": "Take the 11:15 AM Express Bus"
+        },
+        "simulated": true,
+        "status": "red",
+        "transfer_note": "Kanpur Central (CNB) platform exit to Jhakarkati ISBT Bus Stand",
+        "transfer_time_min": 10,
+        "trip_id": "delhi-kanpur-varanasi",
+        "trip_name": "Delhi \u2192 Kanpur \u2192 Varanasi",
+        "visibility_m": null
+      },
+      "input": {
+        "delay": 150,
+        "transfer": 10,
+        "trip_id": "delhi-kanpur-varanasi"
+      }
+    },
+    {
+      "expected": {
+        "all_backups": [
+          {
+            "arrival": "15:30",
+            "boarding_point": "Agra Idgah Bus Stand",
+            "departure": "11:00",
+            "mode": "bus",
+            "option_id": "bkp-1",
+            "reason": "Safe fallback if Yamuna fog delays morning Shatabdi arrival past 08:45.",
+            "title": "Take the 11:00 AM RSRTC Deluxe Bus"
+          }
+        ],
+        "backup_feasible": true,
+        "buffer_minutes": 55,
+        "computed_offline": false,
+        "confidence": "sample",
+        "data_source": "DishaSaarthi verified sample timetable (simulated)",
+        "delay_minutes": 0,
+        "demo_mode": true,
+        "estimated": false,
+        "explanation_lines": [
+          "Your 12002 Bhopal Shatabdi is delayed by 0 mins, so it will reach Agra Cantt (AGC) around 7:50 AM.",
+          "Adding 35 mins to reach Agra Idgah Bus Stand puts you at the bus stand by 8:25 AM.",
+          "You still have a safe 55-min buffer for your 9:20 AM bus."
+        ],
+        "explanation_text": "Your 12002 Bhopal Shatabdi is delayed by 0 mins, so it will reach Agra Cantt (AGC) around 7:50 AM. Adding 35 mins to reach Agra Idgah Bus Stand puts you at the bus stand by 8:25 AM. You still have a safe 55-min buffer for your 9:20 AM bus.",
+        "guardrail_verified": true,
+        "leg1": {
+          "destination": "Agra Cantt (AGC)",
+          "estimated_arr": "07:50",
+          "estimated_arr_12h": "7:50 AM",
+          "leg_id": "leg-1",
+          "mode": "rail",
+          "origin": "New Delhi (NDLS)",
+          "route_name": "12002 Bhopal Shatabdi",
+          "scheduled_arr": "07:50",
+          "scheduled_dep": "06:00"
+        },
+        "leg2": {
+          "destination": "Jaipur Sindhi Camp",
+          "leg_id": "leg-2",
+          "mode": "bus",
+          "origin": "Agra Idgah Bus Stand",
+          "ready_at_terminal": "08:25",
+          "ready_at_terminal_12h": "8:25 AM",
+          "route_name": "09:20 AM RSRTC Express",
+          "scheduled_arr": "13:50",
+          "scheduled_dep": "09:20",
+          "scheduled_dep_12h": "9:20 AM"
+        },
+        "mode": "demo",
+        "origin": "server",
+        "recommended_backup": null,
+        "simulated": true,
+        "status": "green",
+        "transfer_note": "Agra Cantt (AGC) to Idgah Bus Stand",
+        "transfer_time_min": 35,
+        "trip_id": "delhi-agra-jaipur",
+        "trip_name": "Delhi \u2192 Agra \u2192 Jaipur",
+        "visibility_m": null
+      },
+      "input": {
+        "delay": 0,
+        "transfer": 35,
+        "trip_id": "delhi-agra-jaipur"
+      }
+    },
+    {
+      "expected": {
+        "all_backups": [
+          {
+            "arrival": "15:30",
+            "boarding_point": "Agra Idgah Bus Stand",
+            "departure": "11:00",
+            "mode": "bus",
+            "option_id": "bkp-1",
+            "reason": "Safe fallback if Yamuna fog delays morning Shatabdi arrival past 08:45.",
+            "title": "Take the 11:00 AM RSRTC Deluxe Bus"
+          }
+        ],
+        "backup_feasible": true,
+        "buffer_minutes": 10,
+        "computed_offline": false,
+        "confidence": "sample",
+        "data_source": "DishaSaarthi verified sample timetable (simulated)",
+        "delay_minutes": 45,
+        "demo_mode": true,
+        "estimated": false,
+        "explanation_lines": [
+          "Your 12002 Bhopal Shatabdi is delayed by 45 mins, so it will reach Agra Cantt (AGC) around 8:35 AM.",
+          "Adding 35 mins to reach Agra Idgah Bus Stand puts you at the bus stand by 9:10 AM.",
+          "Connection is tight with only 10 mins buffer for your 9:20 AM bus. Keep Take the 11:00 AM RSRTC Deluxe Bus ready as backup."
+        ],
+        "explanation_text": "Your 12002 Bhopal Shatabdi is delayed by 45 mins, so it will reach Agra Cantt (AGC) around 8:35 AM. Adding 35 mins to reach Agra Idgah Bus Stand puts you at the bus stand by 9:10 AM. Connection is tight with only 10 mins buffer for your 9:20 AM bus. Keep Take the 11:00 AM RSRTC Deluxe Bus ready as backup.",
+        "guardrail_verified": true,
+        "leg1": {
+          "destination": "Agra Cantt (AGC)",
+          "estimated_arr": "08:35",
+          "estimated_arr_12h": "8:35 AM",
+          "leg_id": "leg-1",
+          "mode": "rail",
+          "origin": "New Delhi (NDLS)",
+          "route_name": "12002 Bhopal Shatabdi",
+          "scheduled_arr": "07:50",
+          "scheduled_dep": "06:00"
+        },
+        "leg2": {
+          "destination": "Jaipur Sindhi Camp",
+          "leg_id": "leg-2",
+          "mode": "bus",
+          "origin": "Agra Idgah Bus Stand",
+          "ready_at_terminal": "09:10",
+          "ready_at_terminal_12h": "9:10 AM",
+          "route_name": "09:20 AM RSRTC Express",
+          "scheduled_arr": "13:50",
+          "scheduled_dep": "09:20",
+          "scheduled_dep_12h": "9:20 AM"
+        },
+        "mode": "demo",
+        "origin": "server",
+        "recommended_backup": {
+          "arrival": "15:30",
+          "boarding_point": "Agra Idgah Bus Stand",
+          "departure": "11:00",
+          "mode": "bus",
+          "option_id": "bkp-1",
+          "reason": "Safe fallback if Yamuna fog delays morning Shatabdi arrival past 08:45.",
+          "title": "Take the 11:00 AM RSRTC Deluxe Bus"
+        },
+        "simulated": true,
+        "status": "amber",
+        "transfer_note": "Agra Cantt (AGC) to Idgah Bus Stand",
+        "transfer_time_min": 35,
+        "trip_id": "delhi-agra-jaipur",
+        "trip_name": "Delhi \u2192 Agra \u2192 Jaipur",
+        "visibility_m": null
+      },
+      "input": {
+        "delay": 45,
+        "transfer": 35,
+        "trip_id": "delhi-agra-jaipur"
+      }
+    },
+    {
+      "expected": {
+        "all_backups": [
+          {
+            "arrival": "15:30",
+            "boarding_point": "Agra Idgah Bus Stand",
+            "departure": "11:00",
+            "mode": "bus",
+            "option_id": "bkp-1",
+            "reason": "Safe fallback if Yamuna fog delays morning Shatabdi arrival past 08:45.",
+            "title": "Take the 11:00 AM RSRTC Deluxe Bus"
+          }
+        ],
+        "backup_feasible": false,
+        "buffer_minutes": -95,
+        "computed_offline": false,
+        "confidence": "sample",
+        "data_source": "DishaSaarthi verified sample timetable (simulated)",
+        "delay_minutes": 150,
+        "demo_mode": true,
+        "estimated": false,
+        "explanation_lines": [
+          "Your 12002 Bhopal Shatabdi is delayed by 150 mins, so it will reach Agra Cantt (AGC) around 10:20 AM.",
+          "Adding 35 mins to reach Agra Idgah Bus Stand puts you at the bus stand by 10:55 AM.",
+          "You will miss your 9:20 AM bus by 95 mins. No feasible backup available."
+        ],
+        "explanation_text": "Your 12002 Bhopal Shatabdi is delayed by 150 mins, so it will reach Agra Cantt (AGC) around 10:20 AM. Adding 35 mins to reach Agra Idgah Bus Stand puts you at the bus stand by 10:55 AM. You will miss your 9:20 AM bus by 95 mins. No feasible backup available.",
+        "guardrail_verified": true,
+        "leg1": {
+          "destination": "Agra Cantt (AGC)",
+          "estimated_arr": "10:20",
+          "estimated_arr_12h": "10:20 AM",
+          "leg_id": "leg-1",
+          "mode": "rail",
+          "origin": "New Delhi (NDLS)",
+          "route_name": "12002 Bhopal Shatabdi",
+          "scheduled_arr": "07:50",
+          "scheduled_dep": "06:00"
+        },
+        "leg2": {
+          "destination": "Jaipur Sindhi Camp",
+          "leg_id": "leg-2",
+          "mode": "bus",
+          "origin": "Agra Idgah Bus Stand",
+          "ready_at_terminal": "10:55",
+          "ready_at_terminal_12h": "10:55 AM",
+          "route_name": "09:20 AM RSRTC Express",
+          "scheduled_arr": "13:50",
+          "scheduled_dep": "09:20",
+          "scheduled_dep_12h": "9:20 AM"
+        },
+        "mode": "demo",
+        "origin": "server",
+        "recommended_backup": null,
+        "simulated": true,
+        "status": "red",
+        "transfer_note": "Agra Cantt (AGC) to Idgah Bus Stand",
+        "transfer_time_min": 35,
+        "trip_id": "delhi-agra-jaipur",
+        "trip_name": "Delhi \u2192 Agra \u2192 Jaipur",
+        "visibility_m": null
+      },
+      "input": {
+        "delay": 150,
+        "transfer": 35,
+        "trip_id": "delhi-agra-jaipur"
+      }
+    },
+    {
+      "expected": {
+        "all_backups": [
+          {
+            "arrival": "15:30",
+            "boarding_point": "Agra Idgah Bus Stand",
+            "departure": "11:00",
+            "mode": "bus",
+            "option_id": "bkp-1",
+            "reason": "Safe fallback if Yamuna fog delays morning Shatabdi arrival past 08:45.",
+            "title": "Take the 11:00 AM RSRTC Deluxe Bus"
+          }
+        ],
+        "backup_feasible": true,
+        "buffer_minutes": -60,
+        "computed_offline": false,
+        "confidence": "sample",
+        "data_source": "DishaSaarthi verified sample timetable (simulated)",
+        "delay_minutes": 90,
+        "demo_mode": true,
+        "estimated": false,
+        "explanation_lines": [
+          "Your 12002 Bhopal Shatabdi is delayed by 90 mins, so it will reach Agra Cantt (AGC) around 9:20 AM.",
+          "Adding 60 mins to reach Agra Idgah Bus Stand puts you at the bus stand by 10:20 AM.",
+          "You will miss your 9:20 AM bus by 60 mins. Take the 11:00 AM RSRTC Deluxe Bus instead."
+        ],
+        "explanation_text": "Your 12002 Bhopal Shatabdi is delayed by 90 mins, so it will reach Agra Cantt (AGC) around 9:20 AM. Adding 60 mins to reach Agra Idgah Bus Stand puts you at the bus stand by 10:20 AM. You will miss your 9:20 AM bus by 60 mins. Take the 11:00 AM RSRTC Deluxe Bus instead.",
+        "guardrail_verified": true,
+        "leg1": {
+          "destination": "Agra Cantt (AGC)",
+          "estimated_arr": "09:20",
+          "estimated_arr_12h": "9:20 AM",
+          "leg_id": "leg-1",
+          "mode": "rail",
+          "origin": "New Delhi (NDLS)",
+          "route_name": "12002 Bhopal Shatabdi",
+          "scheduled_arr": "07:50",
+          "scheduled_dep": "06:00"
+        },
+        "leg2": {
+          "destination": "Jaipur Sindhi Camp",
+          "leg_id": "leg-2",
+          "mode": "bus",
+          "origin": "Agra Idgah Bus Stand",
+          "ready_at_terminal": "10:20",
+          "ready_at_terminal_12h": "10:20 AM",
+          "route_name": "09:20 AM RSRTC Express",
+          "scheduled_arr": "13:50",
+          "scheduled_dep": "09:20",
+          "scheduled_dep_12h": "9:20 AM"
+        },
+        "mode": "demo",
+        "origin": "server",
+        "recommended_backup": {
+          "arrival": "15:30",
+          "boarding_point": "Agra Idgah Bus Stand",
+          "departure": "11:00",
+          "mode": "bus",
+          "option_id": "bkp-1",
+          "reason": "Safe fallback if Yamuna fog delays morning Shatabdi arrival past 08:45.",
+          "title": "Take the 11:00 AM RSRTC Deluxe Bus"
+        },
+        "simulated": true,
+        "status": "red",
+        "transfer_note": "Agra Cantt (AGC) to Idgah Bus Stand",
+        "transfer_time_min": 60,
+        "trip_id": "delhi-agra-jaipur",
+        "trip_name": "Delhi \u2192 Agra \u2192 Jaipur",
+        "visibility_m": null
+      },
+      "input": {
+        "delay": 90,
+        "transfer": 60,
+        "trip_id": "delhi-agra-jaipur"
+      }
+    }
+  ],
+  "engine": "cascade-v1",
+  "provenance_version": 1
+}

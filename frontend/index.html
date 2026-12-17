@@ -5,306 +5,527 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DishaSaarthi — Winter Rail & Bus Delay Cascade Explainer</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#1c1c22" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-512.png" />
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
-  <div class="max-w-5xl mx-auto px-4 py-8">
-    <!-- Header -->
-    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8 border-b border-slate-800 pb-6">
-      <div>
-        <div class="flex items-center gap-2 mb-1">
-          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30">
-            Demo Mode · Verified Timetable
-          </span>
-          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
-            Winter Hacks 2026
-          </span>
-        </div>
-        <h1 class="text-3xl font-bold tracking-tight text-white">DishaSaarthi</h1>
-        <p class="text-slate-400 text-sm mt-1">
-          Winter Rail &amp; Bus Delay Cascade Explainer — know if fog breaks your onward connection before you leave home.
-        </p>
+<body class="bg-[#1c1c22] min-h-screen font-sans antialiased">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8 sm:space-y-12">
+
+    <!-- Compact header -->
+    <header class="flex items-center justify-between gap-4 border-b border-[#f2efe9]/10 pb-4">
+      <div class="flex items-baseline gap-2">
+        <span class="text-base font-semibold text-[#f2efe9]">DishaSaarthi</span>
+        <span class="text-xs text-[#f2efe9]/50">Connection saver</span>
       </div>
-      <div class="flex flex-wrap gap-1.5 text-xs">
-        <span class="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-300">AWS Amplify</span>
-        <span class="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-300">AWS Lambda</span>
-        <span class="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-300">DynamoDB</span>
-        <span class="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-300">EventBridge</span>
-        <span class="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-300">Amazon SNS</span>
-        <span class="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-300">Amazon Polly</span>
+      <div class="flex items-center gap-4">
+        <span id="headerStatusText" class="text-xs font-medium text-[#f2efe9]/60">Checking connection</span>
+        <span id="netPill" class="flex items-center gap-1.5 text-xs font-medium text-[#f2efe9]/60">
+          <svg id="wifiIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+            <path d="M5 13a10 10 0 0 1 14 0" /><path d="M8.5 16.5a5 5 0 0 1 7 0" />
+            <path d="M2 8.82a15 15 0 0 1 20 0" /><path d="M12 20h.01" />
+          </svg>
+          <svg id="wifiOffIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 hidden" aria-hidden="true">
+            <path d="M5 13a10 10 0 0 1 14 0" /><path d="M8.5 16.5a5 5 0 0 1 7 0" />
+            <path d="M2 8.82a15 15 0 0 1 20 0" /><path d="M2 2l20 20" /><path d="M12 20h.01" />
+          </svg>
+          <span id="netPillText">Online</span>
+        </span>
       </div>
     </header>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- Left Column: Controls -->
-      <section class="lg:col-span-5 bg-slate-900/80 border border-slate-800 rounded-2xl p-6 space-y-6">
-        <div>
-          <label for="tripSelect" class="block text-sm font-medium text-slate-300 mb-2">
-            Multi-Leg Winter Trip
-          </label>
-          <select id="tripSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-sky-500">
-            <option value="delhi-kanpur-varanasi">Delhi → Kanpur → Varanasi</option>
-            <option value="delhi-agra-jaipur">Delhi → Agra → Jaipur</option>
-          </select>
-        </div>
+    <!-- Headline -->
+    <section class="space-y-2">
+      <h1 class="text-2xl sm:text-4xl font-semibold tracking-normal text-[#f2efe9] leading-snug">
+        Know your connection before you leave.
+      </h1>
+      <p class="text-sm sm:text-base text-[#f2efe9]/60 max-w-xl">
+        DishaSaarthi helps you get through winter travel delays.
+      </p>
+      <p id="originBadgeLine" class="text-xs text-[#f2efe9]/50 flex flex-wrap items-center gap-x-2 gap-y-1 pt-1"></p>
+      <p id="cachedAgeLine" class="text-xs text-[#f2efe9]/50"></p>
+    </section>
 
-        <div>
-          <div class="flex justify-between items-center mb-2">
-            <label for="delaySlider" class="text-sm font-medium text-slate-300">
-              Winter Fog / Train Delay
-            </label>
-            <span id="delayLabel" class="text-sm font-bold text-sky-400">0 mins</span>
-          </div>
-          <input id="delaySlider" type="range" min="0" max="150" step="5" value="0"
-            class="w-full accent-sky-400 cursor-pointer" />
-          <div class="grid grid-cols-4 gap-2 mt-3">
-            <button type="button" onclick="setDelay(0)" class="preset-btn px-2 py-1.5 text-xs rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Clear (0m)</button>
-            <button type="button" onclick="setDelay(30)" class="preset-btn px-2 py-1.5 text-xs rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Light Fog (30m)</button>
-            <button type="button" onclick="setDelay(75)" class="preset-btn px-2 py-1.5 text-xs rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Dense Fog (75m)</button>
-            <button type="button" onclick="setDelay(120)" class="preset-btn px-2 py-1.5 text-xs rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">Severe (120m)</button>
-          </div>
-        </div>
+    <div class="flex flex-col lg:grid lg:grid-cols-12 gap-6 lg:gap-8">
 
-        <div>
-          <div class="flex justify-between items-center mb-2">
-            <label for="transferInput" class="text-sm font-medium text-slate-300">
-              Station-to-Bus Transfer Time
-            </label>
-            <span class="text-xs text-slate-400">Default: 35 mins</span>
-          </div>
-          <input id="transferInput" type="number" min="0" max="120" value="35"
-            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
-          <p id="transferNote" class="text-xs text-slate-400 mt-1.5"></p>
-        </div>
+      <!-- Results column: first on mobile -->
+      <section class="lg:col-span-7 lg:order-2 space-y-6 order-1">
 
-        <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-          <span>Backend API: <strong id="apiModeText" class="text-slate-200">Checking...</strong></span>
-          <button type="button" onclick="sendSnsAlert()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition">
-            Trigger SNS Alert
-          </button>
-        </div>
-        <p id="snsFeedback" class="text-xs text-emerald-400 hidden"></p>
-      </section>
-
-      <!-- Right Column: Results -->
-      <section class="lg:col-span-7 space-y-5">
-        <!-- Status Banner -->
-        <div id="statusCard" class="rounded-2xl p-5 border transition-colors">
-          <div class="flex items-center justify-between gap-4">
+        <!-- Connection decision -->
+        <div id="statusCard"
+          class="rounded-3xl bg-[#f2efe9] p-6 sm:p-8 shadow-sm border border-zinc-200 transition-colors duration-200"
+          aria-live="polite">
+          <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p class="text-xs uppercase tracking-wider font-semibold opacity-80">Connection Status</p>
-              <h2 id="statusTitle" class="text-2xl font-bold mt-0.5">Safe Connection</h2>
+              <h2 class="text-sm font-medium text-zinc-500">Connection decision</h2>
+              <p id="statusTitle" class="text-2xl sm:text-3xl font-semibold mt-1 text-green-800">
+                Green · safe connection
+              </p>
             </div>
             <div class="text-right">
-              <p class="text-xs uppercase tracking-wider opacity-80">Net Buffer</p>
-              <p id="bufferValue" class="text-2xl font-extrabold">+55 min</p>
+              <p class="text-sm font-medium text-zinc-500">Remaining buffer</p>
+              <p id="bufferValue" class="text-2xl sm:text-3xl font-semibold mt-1 text-green-800">+55 min</p>
             </div>
           </div>
-        </div>
-
-        <!-- Timeline -->
-        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4">
-          <h3 class="text-sm font-semibold text-slate-300 uppercase tracking-wider">Journey Cascade Timeline</h3>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
-              <p class="text-xs text-sky-400 font-semibold">LEG 1 · TRAIN</p>
-              <p id="leg1Name" class="font-semibold text-white mt-1"></p>
-              <p id="leg1Route" class="text-xs text-slate-400 mt-0.5"></p>
-              <p class="text-xs text-slate-400 mt-2">Scheduled Arr: <span id="leg1Sched" class="text-slate-200"></span></p>
-              <p class="text-xs text-slate-400">Estimated Arr: <span id="leg1Est" class="font-bold text-white"></span></p>
-            </div>
-
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex flex-col justify-center">
-              <p class="text-xs text-amber-400 font-semibold">TRANSFER</p>
-              <p id="transferMinDisplay" class="text-lg font-bold text-white mt-1">35 mins</p>
-              <p class="text-xs text-slate-400 mt-1">Reach Bus Stand by:</p>
-              <p id="readyTime" class="text-sm font-bold text-white"></p>
-            </div>
-
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
-              <p class="text-xs text-emerald-400 font-semibold">LEG 2 · BUS</p>
-              <p id="leg2Name" class="font-semibold text-white mt-1"></p>
-              <p id="leg2Route" class="text-xs text-slate-400 mt-0.5"></p>
-              <p class="text-xs text-slate-400 mt-2">Scheduled Dep: <span id="leg2Dep" class="font-bold text-white"></span></p>
-              <p class="text-xs text-slate-400">Scheduled Arr: <span id="leg2Arr" class="text-slate-200"></span></p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Backup Recommendation Card -->
-        <div id="backupCard" class="hidden bg-amber-950/40 border border-amber-500/40 rounded-2xl p-5">
-          <div class="flex items-start justify-between gap-4">
+          <dl class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-4 text-sm">
             <div>
-              <span class="px-2 py-0.5 text-xs font-semibold rounded bg-amber-500/20 text-amber-300">
-                Recommended Backup
-              </span>
-              <h3 id="backupTitle" class="text-lg font-bold text-white mt-2"></h3>
-              <p id="backupMeta" class="text-xs text-slate-300 mt-1"></p>
-              <p id="backupReason" class="text-sm text-amber-100/90 mt-2"></p>
+              <dt class="text-zinc-500">Expected train arrival</dt>
+              <dd id="trainArrStat" class="mt-1 font-medium text-zinc-900">—</dd>
             </div>
-          </div>
+            <div>
+              <dt class="text-zinc-500">At the bus stand by</dt>
+              <dd id="busStandStat" class="mt-1 font-medium text-zinc-900">—</dd>
+            </div>
+            <div>
+              <dt class="text-zinc-500">Bus departs</dt>
+              <dd id="busDepStat" class="mt-1 font-medium text-zinc-900">—</dd>
+            </div>
+          </dl>
         </div>
 
-        <!-- 3-Line Plain-Language Explanation & Voice Alert -->
-        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
-          <div class="flex items-center justify-between gap-3 mb-3">
-            <div class="flex items-center gap-2">
-              <h3 class="text-sm font-semibold text-slate-300 uppercase tracking-wider">Plain-Language Explanation</h3>
-              <span class="px-2 py-0.5 text-[11px] font-medium rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                Verified Facts
+        <!-- Route timeline -->
+        <div class="rounded-3xl bg-[#f2efe9] p-6 sm:p-8 shadow-sm border border-zinc-200">
+          <h2 class="text-sm font-medium text-zinc-500">Connection timeline</h2>
+          <ol class="relative mt-6 ml-3 border-l-2 border-zinc-300 space-y-8">
+            <li class="relative pl-6">
+              <span class="absolute -left-[31px] top-0 grid h-6 w-6 place-items-center rounded-full bg-white border border-zinc-300 text-zinc-600">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                  stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true">
+                  <path d="M7 4h10a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z" />
+                  <path d="M7 8h10" /><path d="M5 21l2-3" /><path d="M19 21l-2-3" />
+                </svg>
               </span>
-            </div>
+              <p class="text-xs font-medium text-zinc-500">Train</p>
+              <p id="leg1Name" class="text-sm font-medium text-zinc-900 mt-1"></p>
+              <p id="leg1Route" class="text-xs text-zinc-500 mt-0.5"></p>
+              <dl class="grid grid-cols-2 gap-x-4 gap-y-1 text-xs mt-2">
+                <div><dt class="text-zinc-500">Scheduled arrival</dt><dd id="leg1Sched" class="text-zinc-800"></dd></div>
+                <div><dt class="text-zinc-500">Estimated arrival</dt><dd id="leg1Est" class="font-medium text-zinc-900"></dd></div>
+              </dl>
+            </li>
+            <li class="relative pl-6">
+              <span class="absolute -left-[31px] top-0 grid h-6 w-6 place-items-center rounded-full bg-white border border-zinc-300 text-zinc-600">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                  stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true">
+                  <path d="M7 12h10" /><path d="M9 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z" />
+                  <path d="M19 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z" />
+                </svg>
+              </span>
+              <p class="text-xs font-medium text-zinc-500">Transfer</p>
+              <p class="text-sm font-medium text-zinc-900 mt-1"><span id="transferMinDisplay">35</span> min</p>
+              <p id="transferNote" class="text-xs text-zinc-500 mt-0.5"></p>
+              <dl class="grid grid-cols-1 text-xs mt-2">
+                <div><dt class="text-zinc-500">At the bus stand by</dt><dd id="readyTime" class="text-zinc-800"></dd></div>
+              </dl>
+            </li>
+            <li class="relative pl-6">
+              <span class="absolute -left-[31px] top-0 grid h-6 w-6 place-items-center rounded-full bg-white border border-zinc-300 text-zinc-600">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                  stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true">
+                  <path d="M6 4h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />
+                  <path d="M6 8h12" /><path d="M8 18v2" /><path d="M16 18v2" />
+                </svg>
+              </span>
+              <p class="text-xs font-medium text-zinc-500">Bus</p>
+              <p id="leg2Name" class="text-sm font-medium text-zinc-900 mt-1"></p>
+              <p id="leg2Route" class="text-xs text-zinc-500 mt-0.5"></p>
+              <dl class="grid grid-cols-2 gap-x-4 gap-y-1 text-xs mt-2">
+                <div><dt class="text-zinc-500">Scheduled departure</dt><dd id="leg2Dep" class="font-medium text-zinc-900"></dd></div>
+                <div><dt class="text-zinc-500">Scheduled arrival</dt><dd id="leg2Arr" class="text-zinc-800"></dd></div>
+              </dl>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Backup route -->
+        <div id="backupCard" class="hidden rounded-3xl bg-[#f2efe9] p-6 sm:p-8 shadow-sm border border-zinc-200">
+          <h2 class="text-sm font-medium text-indigo-700">Backup route</h2>
+          <p id="backupTitle" class="text-base font-semibold text-zinc-900 mt-2"></p>
+          <p id="backupMeta" class="text-xs text-zinc-500 mt-1"></p>
+          <p id="backupReason" class="text-sm text-zinc-700 mt-3"></p>
+        </div>
+
+        <div id="noBackupCard"
+          class="hidden rounded-3xl bg-[#f2efe9] p-6 sm:p-8 shadow-sm border border-zinc-200 flex items-start gap-3">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-red-800 shrink-0 mt-0.5" aria-hidden="true">
+            <path d="m21.7 18-8-14a2 2 0 0 0-3.5 0L2.2 18A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z" />
+            <path d="M12 9v4" /><path d="M12 17h.01" />
+          </svg>
+          <p class="text-sm text-zinc-800">
+            No feasible backup is available at this delay. Every listed backup departs before you can board it.
+          </p>
+        </div>
+
+        <!-- Explanation -->
+        <div class="rounded-3xl bg-[#f2efe9] p-6 sm:p-8 shadow-sm border border-zinc-200">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-sm font-medium text-zinc-500">What this means</h2>
             <button type="button" onclick="playVoiceAlert()"
-              class="px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition flex items-center gap-1.5">
-              <span>▶</span> Play Voice Alert
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+                <path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" />
+              </svg>
+              Play voice alert
             </button>
           </div>
-          <ul id="explanationLines" class="space-y-2 text-sm text-slate-200 leading-relaxed"></ul>
+          <ol id="explanationLines" class="list-decimal space-y-2 pl-5 mt-4 text-sm text-zinc-800 leading-relaxed"></ol>
+        </div>
+      </section>
+
+      <!-- Controls column -->
+      <section class="lg:col-span-5 lg:order-1 space-y-6 order-2">
+
+        <!-- Trip card -->
+        <div class="rounded-3xl bg-[#f2efe9] p-6 sm:p-8 shadow-sm border border-zinc-200 space-y-6">
+          <div>
+            <label for="tripSelect" class="block text-sm font-medium text-zinc-700 mb-2">
+              Trip
+            </label>
+            <select id="tripSelect"
+              class="w-full bg-white border border-zinc-300 rounded-xl px-3 py-2.5 text-sm text-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+              <option value="delhi-kanpur-varanasi">Delhi → Kanpur → Varanasi</option>
+              <option value="delhi-agra-jaipur">Delhi → Agra → Jaipur</option>
+            </select>
+          </div>
+          <div class="space-y-3">
+            <button type="button" id="downloadPackBtn"
+              class="inline-flex w-full items-center justify-center gap-2 px-4 py-3 rounded-xl bg-indigo-600 text-white text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <path d="M7 10l5 5 5-5" /><path d="M12 15V3" />
+              </svg>
+              Save trip for offline travel
+            </button>
+            <p id="packStatus" class="text-xs text-zinc-500">
+              No saved trip data yet.
+            </p>
+          </div>
+        </div>
+
+        <!-- Delay controls -->
+        <div class="rounded-3xl bg-[#f2efe9] p-6 sm:p-8 shadow-sm border border-zinc-200 space-y-6">
+          <h2 class="text-sm font-medium text-zinc-700">Current delay</h2>
+
+          <div>
+            <div class="flex justify-between items-baseline mb-2">
+              <label for="delaySlider" class="text-sm text-zinc-600">Fog delay on the train</label>
+              <span id="delayLabel" class="text-sm font-medium text-indigo-700">0 min</span>
+            </div>
+            <input id="delaySlider" type="range" min="0" max="150" step="5" value="0"
+              aria-label="Train delay in minutes"
+              class="w-full accent-indigo-600 cursor-pointer" />
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
+              <button type="button" onclick="setDelay(0)"
+                class="px-2 py-1.5 text-xs rounded-lg border border-zinc-300 text-zinc-700 hover:bg-zinc-100">Clear</button>
+              <button type="button" onclick="setDelay(30)"
+                class="px-2 py-1.5 text-xs rounded-lg border border-zinc-300 text-zinc-700 hover:bg-zinc-100">Light fog, 30 min</button>
+              <button type="button" onclick="setDelay(75)"
+                class="px-2 py-1.5 text-xs rounded-lg border border-zinc-300 text-zinc-700 hover:bg-zinc-100">Dense fog, 75 min</button>
+              <button type="button" onclick="setDelay(120)"
+                class="px-2 py-1.5 text-xs rounded-lg border border-zinc-300 text-zinc-700 hover:bg-zinc-100">Severe, 120 min</button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label for="manualDelayInput" class="block text-sm text-zinc-600">
+              Heard a new delay? Enter it
+            </label>
+            <div class="flex items-center gap-2">
+              <input id="manualDelayInput" type="number" min="0" max="600" placeholder="95"
+                class="w-24 bg-white border border-zinc-300 rounded-lg px-3 py-2 text-sm text-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600" />
+              <span class="text-sm text-zinc-500">minutes</span>
+            </div>
+            <p id="delayNote" class="text-xs text-zinc-500">
+              Works offline. This value is used as the current train delay.
+            </p>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <label for="transferInput" class="block text-sm text-zinc-600">
+              Station to bus stand transfer time
+            </label>
+            <div class="flex items-center gap-2">
+              <input id="transferInput" type="number" min="0" max="240" value="35"
+                class="w-24 bg-white border border-zinc-300 rounded-lg px-3 py-2 text-sm text-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" />
+              <span class="text-sm text-zinc-500">minutes</span>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-zinc-200 space-y-3">
+            <p class="text-xs text-zinc-500">
+              Calculation: <span id="apiModeText" class="text-zinc-700 font-medium">Checking</span>
+            </p>
+            <button type="button" onclick="sendSnsAlert()"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+              </svg>
+              Send connection alert
+            </button>
+          </div>
         </div>
       </section>
     </div>
   </div>
 
+  <!-- Toast for alert queue and sync feedback -->
+  <p id="snsFeedback"
+    class="hidden fixed bottom-4 right-4 z-50 max-w-xs rounded-xl bg-[#282832] text-[#f2efe9] px-4 py-3 text-sm shadow-lg transition-opacity duration-200 opacity-0"
+    aria-live="polite" role="status"></p>
+
+  <script src="offlineEngine.js"></script>
+  <script src="store.js"></script>
   <script>
     // Optional: set window.API_BASE_URL to your deployed AWS API Gateway URL when hosting on Amplify.
     const API_BASE = window.API_BASE_URL || "";
 
+    const OE = window.OfflineEngine;
+    const DS = window.DishaStore;
+    const STALE_MS = 12 * 60 * 60 * 1000;
+
     const tripSelect = document.getElementById("tripSelect");
     const delaySlider = document.getElementById("delaySlider");
     const transferInput = document.getElementById("transferInput");
+    const manualDelayInput = document.getElementById("manualDelayInput");
 
     let latestResult = null;
+    let latestTripId = tripSelect.value;
 
     function setDelay(mins) {
       delaySlider.value = mins;
+      manualDelayInput.value = "";
+      updateDelayNote(null);
       updateAnalysis();
+    }
+
+    function setNetPill() {
+      const pill = document.getElementById("netPill");
+      const text = document.getElementById("netPillText");
+      const onIcon = document.getElementById("wifiIcon");
+      const offIcon = document.getElementById("wifiOffIcon");
+      if (navigator.onLine) {
+        text.textContent = "Online";
+        pill.className = "flex items-center gap-1.5 text-xs font-medium text-[#f2efe9]/60";
+        onIcon.classList.remove("hidden");
+        offIcon.classList.add("hidden");
+      } else {
+        text.textContent = "Offline, using saved trip";
+        pill.className = "flex items-center gap-1.5 text-xs font-medium text-[#f2efe9]/60";
+        onIcon.classList.add("hidden");
+        offIcon.classList.remove("hidden");
+      }
+    }
+
+    function ageLabel(isoString) {
+      const then = new Date(isoString).getTime();
+      if (!then) return "";
+      const mins = Math.max(0, Math.round((Date.now() - then) / 60000));
+      if (mins < 60) return `${mins} min ago`;
+      const hours = Math.floor(mins / 60);
+      if (hours < 24) return `${hours}h ${mins % 60}m ago`;
+      return `${Math.floor(hours / 24)}d ${hours % 24}h ago`;
+    }
+
+    function updateDelayNote(record) {
+      const note = document.getElementById("delayNote");
+      if (record && record.user_delay_updated_at) {
+        note.textContent =
+          `Manual delay on record: ${record.user_delay_minutes} min, entered ${ageLabel(record.user_delay_updated_at)}.`;
+      } else {
+        note.textContent = "Works offline. This value is used as the current train delay.";
+      }
+    }
+
+    function effectiveDelay() {
+      const manual = manualDelayInput.value;
+      if (manual !== "" && Number.isInteger(Number(manual)) && Number(manual) >= 0) {
+        return { delay: Number(manual), manual: true };
+      }
+      return { delay: parseInt(delaySlider.value, 10) || 0, manual: false };
     }
 
     async function updateAnalysis() {
       const tripId = tripSelect.value;
-      const delay = parseInt(delaySlider.value, 10) || 0;
+      latestTripId = tripId;
+      const { delay, manual } = effectiveDelay();
       const transfer = parseInt(transferInput.value, 10) || 0;
-
-      document.getElementById("delayLabel").textContent = `${delay} mins`;
+      document.getElementById("delayLabel").textContent = `${delay} min`;
+      delaySlider.setAttribute("aria-valuetext", `${delay} minutes`);
 
       try {
         const res = await fetch(`${API_BASE}/api/analyze?trip_id=${encodeURIComponent(tripId)}&delay=${delay}&transfer=${transfer}`);
         if (!res.ok) throw new Error("API error");
         const data = await res.json();
-        document.getElementById("apiModeText").textContent = API_BASE ? "AWS Lambda" : "Local Python Engine";
+        document.getElementById("apiModeText").textContent = "live calculation on the server";
         renderResult(data);
       } catch (err) {
-        document.getElementById("apiModeText").textContent = "Offline Fallback";
-        renderResult(computeFallbackLocally(tripId, delay, transfer));
+        const result = await computeOffline(tripId, delay, transfer);
+        document.getElementById("apiModeText").textContent = result.origin === "cached"
+          ? "offline, from your saved trip"
+          : "offline, from the sample timetable";
+        renderResult(result);
       }
+
+      if (manual) {
+        DS.store.setManualDelay(tripId, delay).then((record) => updateDelayNote(record));
+      } else {
+        DS.store.getPack(tripId).then((record) => updateDelayNote(record));
+      }
+      refreshPackStatus(tripId);
     }
 
-    function computeFallbackLocally(tripId, delay, transfer) {
-      // Mirrors src/engine/cascade.py so static Amplify hosting works even before API Gateway is wired
-      const presets = {
-        "delhi-kanpur-varanasi": {
-          name: "Delhi → Kanpur → Varanasi",
-          transferNote: "Kanpur Central (CNB) platform exit to Jhakarkati ISBT Bus Stand",
-          leg1: { route_name: "12560 Shiv Ganga Express", origin: "New Delhi (NDLS)", destination: "Kanpur Central (CNB)", scheduled_arr: "08:00", arrMin: 8 * 60 },
-          leg2: { route_name: "09:30 AM UPSRTC Janrath AC", origin: "Kanpur Jhakarkati ISBT", destination: "Varanasi Cantt", scheduled_dep: "09:30", scheduled_arr: "15:30", depMin: 9 * 60 + 30 },
-          backup: { title: "Take the 11:15 AM Express Bus", departure: "11:15", arrival: "17:15", boarding_point: "Kanpur Jhakarkati ISBT (Platform 4)", reason: "Leaves after your delayed arrival + 35-min transfer, giving a safe buffer." }
-        },
-        "delhi-agra-jaipur": {
-          name: "Delhi → Agra → Jaipur",
-          transferNote: "Agra Cantt (AGC) to Idgah Bus Stand",
-          leg1: { route_name: "12002 Bhopal Shatabdi", origin: "New Delhi (NDLS)", destination: "Agra Cantt (AGC)", scheduled_arr: "07:50", arrMin: 7 * 60 + 50 },
-          leg2: { route_name: "09:20 AM RSRTC Express", origin: "Agra Idgah Bus Stand", destination: "Jaipur Sindhi Camp", scheduled_dep: "09:20", scheduled_arr: "13:50", depMin: 9 * 60 + 20 },
-          backup: { title: "Take the 11:00 AM RSRTC Deluxe Bus", departure: "11:00", arrival: "15:30", boarding_point: "Agra Idgah Bus Stand", reason: "Safe fallback if Yamuna fog delays morning Shatabdi." }
-        }
-      };
-      const p = presets[tripId];
-      const estArrMin = p.leg1.arrMin + delay;
-      const readyMin = estArrMin + transfer;
-      const buffer = p.leg2.depMin - readyMin;
-      const status = buffer >= 45 ? "green" : (buffer >= 0 ? "amber" : "red");
-      const fmt12 = (m) => {
-        const h24 = Math.floor(m / 60) % 24;
-        const mm = String(m % 60).padStart(2, "0");
-        const suffix = h24 >= 12 ? "PM" : "AM";
-        const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
-        return `${h12}:${mm} ${suffix}`;
-      };
-      const estStr = fmt12(estArrMin);
-      const readyStr = fmt12(readyMin);
-      const depStr = fmt12(p.leg2.depMin);
-      const line1 = `Your ${p.leg1.route_name} is delayed by ${delay} mins, so it will reach ${p.leg1.destination} around ${estStr}.`;
-      const line2 = `Adding ${transfer} mins to reach ${p.leg2.origin} puts you at the bus stand by ${readyStr}.`;
-      const line3 = status === "green"
-        ? `You still have a safe ${buffer}-min buffer for your ${depStr} bus.`
-        : status === "amber"
-          ? `Connection is tight with only ${buffer} mins buffer for your ${depStr} bus. Keep ${p.backup.title} ready as backup.`
-          : `You will miss your ${depStr} bus by ${Math.abs(buffer)} mins. ${p.backup.title} instead.`;
-      return {
-        transfer_time_min: transfer,
-        transfer_note: p.transferNote,
-        buffer_minutes: buffer,
-        status,
-        leg1: { ...p.leg1, estimated_arr_12h: estStr },
-        leg2: { ...p.leg2, scheduled_dep_12h: depStr, ready_at_terminal_12h: readyStr },
-        recommended_backup: status === "green" ? null : p.backup,
-        explanation_lines: [line1, line2, line3],
-        explanation_text: `${line1} ${line2} ${line3}`
-      };
+    async function computeOffline(tripId, delay, transfer) {
+      const pack = await DS.store.getPack(tripId);
+      const source = pack || OE.buildSamplePack(tripId);
+      return OE.analyzeFromPack(source, {
+        delayMinutes: delay,
+        transferMinutes: transfer,
+        origin: pack ? "cached" : "simulated",
+      });
+    }
+
+    async function refreshPackStatus(tripId) {
+      const pack = await DS.store.getPack(tripId);
+      const statusEl = document.getElementById("packStatus");
+      if (!pack) {
+        statusEl.textContent = "No saved trip data yet.";
+        return;
+      }
+      const age = ageLabel(pack.downloaded_at);
+      const stale = Date.now() - new Date(pack.downloaded_at).getTime() > STALE_MS;
+      statusEl.textContent = stale
+        ? `Saved trip data from ${age}. The schedule may have changed; save it again when online.`
+        : `Saved trip data from ${age}.`;
+    }
+
+    async function downloadPack() {
+      const tripId = tripSelect.value;
+      const statusEl = document.getElementById("packStatus");
+      statusEl.textContent = "Saving trip data";
+      let pack;
+      try {
+        const res = await fetch(`${API_BASE}/api/pack?trip_id=${encodeURIComponent(tripId)}`);
+        if (!res.ok) throw new Error("pack endpoint unavailable");
+        pack = await res.json();
+      } catch (err) {
+        // Local fallback so offline mode works before the backend pack endpoint exists.
+        pack = OE.buildSamplePack(tripId);
+      }
+      const record = await DS.store.savePack(pack);
+      statusEl.textContent = `Saved ${record.trip_id} for offline travel just now.`;
+      await updateAnalysis();
+    }
+
+    function renderBadges(data) {
+      const badgeLine = document.getElementById("originBadgeLine");
+      badgeLine.innerHTML = "";
+      const parts = [];
+      parts.push(data.simulated ? "Simulated result from the sample timetable" : "Live result");
+      if (data.origin === "cached" || data.computed_offline) {
+        parts.push("computed offline from saved trip data");
+      }
+      badgeLine.textContent = parts.join(" · ");
+      document.getElementById("cachedAgeLine").textContent =
+        data.origin === "cached" && data.last_updated
+          ? `Saved ${ageLabel(data.last_updated)} · ${data.data_source}`
+          : "";
     }
 
     function renderResult(data) {
       latestResult = data;
       document.getElementById("transferNote").textContent = data.transfer_note;
-      document.getElementById("transferMinDisplay").textContent = `${data.transfer_time_min} mins`;
+      document.getElementById("transferMinDisplay").textContent = data.transfer_time_min;
 
       const statusCard = document.getElementById("statusCard");
       const statusTitle = document.getElementById("statusTitle");
       const bufferValue = document.getElementById("bufferValue");
+      const headerStatus = document.getElementById("headerStatusText");
 
-      statusCard.className = "rounded-2xl p-5 border transition-colors ";
+      const valueBase = "text-2xl sm:text-3xl font-semibold mt-1 ";
       if (data.status === "green") {
-        statusCard.className += "bg-emerald-950/60 border-emerald-500/50 text-emerald-100";
-        statusTitle.textContent = "Green · Safe Connection (45+ min buffer)";
+        statusTitle.className = valueBase + "text-green-800";
+        bufferValue.className = valueBase + "text-green-800";
+        statusTitle.textContent = "Green · safe connection";
+        headerStatus.textContent = "Connection safe";
+        headerStatus.className = "text-xs font-medium text-green-400";
       } else if (data.status === "amber") {
-        statusCard.className += "bg-amber-950/60 border-amber-500/50 text-amber-100";
-        statusTitle.textContent = "Amber · Tight Connection";
+        statusTitle.className = valueBase + "text-amber-700";
+        bufferValue.className = valueBase + "text-amber-700";
+        statusTitle.textContent = "Amber · tight connection";
+        headerStatus.textContent = "Connection tight";
+        headerStatus.className = "text-xs font-medium text-amber-400";
       } else {
-        statusCard.className += "bg-rose-950/60 border-rose-500/50 text-rose-100";
-        statusTitle.textContent = "Red · Missed Connection";
+        statusTitle.className = valueBase + "text-red-800";
+        bufferValue.className = valueBase + "text-red-800";
+        statusTitle.textContent = "Red · missed connection";
+        headerStatus.textContent = "Connection missed";
+        headerStatus.className = "text-xs font-medium text-red-400";
       }
 
       const buf = data.buffer_minutes;
       bufferValue.textContent = buf >= 0 ? `+${buf} min` : `${buf} min`;
 
       document.getElementById("leg1Name").textContent = data.leg1.route_name;
-      document.getElementById("leg1Route").textContent = `${data.leg1.origin} → ${data.leg1.destination}`;
+      document.getElementById("leg1Route").textContent = `${data.leg1.origin} to ${data.leg1.destination}`;
       document.getElementById("leg1Sched").textContent = data.leg1.scheduled_arr;
       document.getElementById("leg1Est").textContent = data.leg1.estimated_arr_12h;
+      document.getElementById("trainArrStat").textContent = data.leg1.estimated_arr_12h;
 
       document.getElementById("readyTime").textContent = data.leg2.ready_at_terminal_12h;
+      document.getElementById("busStandStat").textContent = data.leg2.ready_at_terminal_12h;
+      document.getElementById("busDepStat").textContent = data.leg2.scheduled_dep_12h;
       document.getElementById("leg2Name").textContent = data.leg2.route_name;
-      document.getElementById("leg2Route").textContent = `${data.leg2.origin} → ${data.leg2.destination}`;
+      document.getElementById("leg2Route").textContent = `${data.leg2.origin} to ${data.leg2.destination}`;
       document.getElementById("leg2Dep").textContent = data.leg2.scheduled_dep_12h;
       document.getElementById("leg2Arr").textContent = data.leg2.scheduled_arr;
 
       const backupCard = document.getElementById("backupCard");
+      const noBackupCard = document.getElementById("noBackupCard");
       if (data.recommended_backup) {
         backupCard.classList.remove("hidden");
+        noBackupCard.classList.add("hidden");
         document.getElementById("backupTitle").textContent = data.recommended_backup.title;
         document.getElementById("backupMeta").textContent =
-          `Departs ${data.recommended_backup.departure} · Arrives ${data.recommended_backup.arrival} · ${data.recommended_backup.boarding_point}`;
+          `Departs ${data.recommended_backup.departure} · arrives ${data.recommended_backup.arrival} · boards at ${data.recommended_backup.boarding_point}`;
         document.getElementById("backupReason").textContent = data.recommended_backup.reason;
       } else {
         backupCard.classList.add("hidden");
+        if (data.status !== "green" && data.backup_feasible === false) {
+          noBackupCard.classList.remove("hidden");
+        } else {
+          noBackupCard.classList.add("hidden");
+        }
       }
 
-      const ul = document.getElementById("explanationLines");
-      ul.innerHTML = "";
+      const list = document.getElementById("explanationLines");
+      list.innerHTML = "";
       data.explanation_lines.forEach((line) => {
         const li = document.createElement("li");
-        li.className = "flex items-start gap-2";
-        li.innerHTML = `<span class="text-sky-400 mt-1">•</span><span>${line}</span>`;
-        ul.appendChild(li);
+        li.textContent = line;
+        list.appendChild(li);
       });
+
+      renderBadges(data);
+    }
+
+    function showToast(message) {
+      const fb = document.getElementById("snsFeedback");
+      fb.textContent = message;
+      fb.classList.remove("hidden");
+      requestAnimationFrame(() => fb.classList.remove("opacity-0"));
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        fb.classList.add("opacity-0");
+        setTimeout(() => fb.classList.add("hidden"), 220);
+      }, 6000);
     }
 
     function playVoiceAlert() {
@@ -319,16 +540,83 @@
       }
     }
 
-    async function sendSnsAlert() {
-      const fb = document.getElementById("snsFeedback");
-      fb.classList.remove("hidden");
-      fb.textContent = "Alert queued via Amazon SNS (Demo Mode): " + (latestResult?.status?.toUpperCase() || "OK");
+    function alertPayload() {
+      const { delay } = effectiveDelay();
+      return {
+        trip_id: latestTripId,
+        delay: delay,
+        transfer: parseInt(transferInput.value, 10) || 0,
+        mode: "demo",
+        origin: latestResult ? latestResult.origin : "simulated",
+      };
     }
 
-    tripSelect.addEventListener("change", updateAnalysis);
+    async function sendSnsAlert() {
+      if (!navigator.onLine) {
+        await DS.store.enqueueAlert(alertPayload());
+        const queued = await DS.store.listQueuedAlerts();
+        showToast(`Offline. Alert saved and will send when you are back online (${queued.length} waiting).`);
+        return;
+      }
+      try {
+        const res = await fetch(`${API_BASE}/api/alert`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(alertPayload()),
+        });
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.error || "alert failed");
+        showToast(`Alert sent${body.MessageId ? ` (message ${body.MessageId})` : ""}.`);
+      } catch (err) {
+        await DS.store.enqueueAlert(alertPayload());
+        showToast("Sending failed. The alert is saved and will retry when online.");
+      }
+    }
+
+    async function flushAlerts() {
+      if (!navigator.onLine) return;
+      const queued = await DS.store.listQueuedAlerts();
+      if (!queued.length) return;
+      showToast(`Syncing ${queued.length} saved alert(s)`);
+      let sent = 0;
+      for (const item of queued) {
+        try {
+          const res = await fetch(`${API_BASE}/api/alert`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(item),
+          });
+          if (!res.ok) throw new Error("flush failed");
+          await DS.store.removeAlert(item.id);
+          sent += 1;
+        } catch (err) {
+          await DS.store.markAlertAttempt(item.id, String(err));
+        }
+      }
+      showToast(`Synced ${sent} of ${queued.length} saved alert(s).`);
+    }
+
+    tripSelect.addEventListener("change", () => {
+      manualDelayInput.value = "";
+      updateDelayNote(null);
+      updateAnalysis();
+    });
     delaySlider.addEventListener("input", updateAnalysis);
     transferInput.addEventListener("input", updateAnalysis);
+    manualDelayInput.addEventListener("input", updateAnalysis);
+    document.getElementById("downloadPackBtn").addEventListener("click", downloadPack);
+
+    window.addEventListener("online", () => { setNetPill(); updateAnalysis(); flushAlerts(); });
+    window.addEventListener("offline", () => { setNetPill(); updateAnalysis(); });
+
+    setNetPill();
     updateAnalysis();
+    flushAlerts();
+
+    if ("serviceWorker" in navigator &&
+        (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
   </script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 
@@ -12,6 +12,13 @@ TIME_FMT = "%H:%M"
 
 MAX_DELAY_MIN = 600
 MAX_TRANSFER_MIN = 240
+
+MODE_DEMO = "demo"
+ORIGIN_SERVER = "server"
+ORIGIN_CACHED = "cached"
+ORIGIN_SIMULATED = "simulated"
+SAMPLE_DATA_SOURCE = "DishaSaarthi verified sample timetable (simulated)"
+CONFIDENCE_SAMPLE = "sample"
 
 
 class InvalidParameterError(ValueError):
@@ -273,6 +280,14 @@ def analyze_trip(
         "trip_id": preset.trip_id,
         "trip_name": preset.name,
         "demo_mode": preset.demo_mode,
+        "mode": MODE_DEMO,
+        "origin": ORIGIN_SERVER,
+        "simulated": True,
+        "data_source": SAMPLE_DATA_SOURCE,
+        "last_updated": datetime.now(timezone.utc).isoformat(),
+        "confidence": CONFIDENCE_SAMPLE,
+        "estimated": False,
+        "computed_offline": False,
         "delay_minutes": total_delay_min,
         "visibility_m": visibility_m,
         "transfer_time_min": effective_transfer,
@@ -300,6 +315,61 @@ def analyze_trip(
     result["explanation_text"] = " ".join(lines)
     result["guardrail_verified"] = verify_explanation(result["explanation_text"], result)
     return result
+
+
+def build_trip_pack(trip_id: str) -> dict[str, Any]:
+    """Build a downloadable offline trip pack from the verified sample timetable."""
+    if trip_id not in PRESET_TRIPS:
+        raise TripNotFoundError(f"Unknown trip_id: {trip_id}")
+    preset = PRESET_TRIPS[trip_id]
+    return {
+        "schema_version": "pack-1",
+        "trip_id": preset.trip_id,
+        "name": preset.name,
+        "mode": MODE_DEMO,
+        "origin": ORIGIN_SIMULATED,
+        "simulated": True,
+        "source": SAMPLE_DATA_SOURCE,
+        "confidence": CONFIDENCE_SAMPLE,
+        "transfer_time_min": preset.transfer_time_min,
+        "transfer_note": preset.transfer_note,
+        "legs": [asdict(leg) for leg in preset.legs],
+        "backups": [asdict(bkp) for bkp in preset.backups],
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+# Deterministic parity cases shared by the Python golden fixtures and the
+# JavaScript offline-engine tests. Every case must be reproducible offline.
+FIXTURE_CASES: tuple[dict[str, Any], ...] = (
+    {"trip_id": "delhi-kanpur-varanasi", "delay": 0, "transfer": 35},
+    {"trip_id": "delhi-kanpur-varanasi", "delay": 30, "transfer": 35},
+    {"trip_id": "delhi-kanpur-varanasi", "delay": 75, "transfer": 35},
+    {"trip_id": "delhi-kanpur-varanasi", "delay": 150, "transfer": 35},
+    {"trip_id": "delhi-kanpur-varanasi", "delay": 150, "transfer": 10},
+    {"trip_id": "delhi-agra-jaipur", "delay": 0, "transfer": 35},
+    {"trip_id": "delhi-agra-jaipur", "delay": 45, "transfer": 35},
+    {"trip_id": "delhi-agra-jaipur", "delay": 150, "transfer": 35},
+    {"trip_id": "delhi-agra-jaipur", "delay": 90, "transfer": 60},
+)
+
+# Result fields that vary per run and are therefore excluded from parity checks.
+VOLATILE_RESULT_FIELDS = ("last_updated",)
+
+
+def export_fixtures() -> dict[str, Any]:
+    """Export golden fixtures: inputs plus full engine results minus volatile fields."""
+    cases = []
+    for case in FIXTURE_CASES:
+        result = analyze_trip(
+            trip_id=case["trip_id"],
+            delay_minutes=case["delay"],
+            transfer_time_min=case["transfer"],
+        )
+        for field in VOLATILE_RESULT_FIELDS:
+            result.pop(field, None)
+        cases.append({"input": dict(case), "expected": result})
+    return {"engine": "cascade-v1", "provenance_version": 1, "cases": cases}
 
 
 def build_verified_explanation(result: dict[str, Any]) -> list[str]:
