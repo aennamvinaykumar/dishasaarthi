@@ -121,7 +121,23 @@ class TestAlertBodyRoute(unittest.TestCase):
         self.assertEqual(body["status"], "red")
         self.assertTrue(body["simulated"])
         self.assertEqual(body["origin"], "server")
-        # No topic ARN is configured locally, so no MessageId is expected.
+        # No topic ARN is configured locally, so no MessageId is expected and
+        # the response must not claim a notification was sent.
+        self.assertNotIn("MessageId", body)
+        self.assertFalse(body["sns_notified"])
+
+    def test_alert_post_green_result_skips_notification(self) -> None:
+        event = {
+            "rawPath": "/api/alert",
+            "requestContext": {"http": {"method": "POST"}},
+            "body": json.dumps({"trip_id": "delhi-kanpur-varanasi", "delay": "0", "transfer": "35"}),
+        }
+        resp = lambda_handler.handler(event, None)
+        self.assertEqual(resp["statusCode"], 200)
+        body = json.loads(resp["body"])
+        self.assertEqual(body["status"], "green")
+        self.assertFalse(body["sns_notified"])
+        self.assertEqual(body["alert_skipped_reason"], "green_status_no_alert")
         self.assertNotIn("MessageId", body)
 
     def test_alert_post_bad_body_returns_400(self) -> None:

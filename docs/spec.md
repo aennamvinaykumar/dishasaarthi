@@ -318,11 +318,20 @@ Phase 1 — Engine correctness — DONE (Day 1): feasibility rule, `backup_feasi
 "No feasible backup available" line, typed validation errors, severe-delay and
 no-feasible-backup tests; original tests unmodified and passing.
 
-Phase 2 — API hardening — PARTIAL (Day 1): strict parameter parsing and clean
-JSON 400s for unknown trips and malformed/negative/out-of-range delay and
-transfer in both the Lambda handler and local server; lazy boto3 clients.
-Remaining: alert gating to amber/red with MessageId surfaced, scheduled-path
-dedupe tests with stubbed table.
+Phase 2 — API hardening — DONE (Day 1 + Day 2): strict parameter parsing and
+clean JSON 400s for unknown trips and malformed/negative/out-of-range delay and
+transfer in both the Lambda handler and local server; lazy boto3 clients. Day 2
+completed the remaining items: SNS publishing gated to amber/red only (green
+responses return `sns_notified: false` with `alert_skipped_reason:
+green_status_no_alert`), the published MessageId surfaced on the alert route
+only, snapshot persistence extended to write mode, origin, status, buffer,
+delay, explanation, trigger, and `last_alert_status`, and stubbed-table tests
+covering publish gating plus scheduled-path dedupe against
+`last_alert_status`. Local tests run with stub DynamoDB/SNS clients and no AWS
+credentials; persistence activates only when `TRIPS_TABLE` is configured in the
+deployed function. The scheduled path still re-checks the single demo trip with
+the fixed Day 1 inputs; the full DynamoDB trip registry and EventBridge
+Scheduler swap remain Phase 7 work.
 
 Phase 3 — Mode split and Live scaffolding
 - Add `mode`, `simulated`, `origin`, `data_source`, `last_updated`,
